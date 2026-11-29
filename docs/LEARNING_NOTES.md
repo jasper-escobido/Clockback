@@ -684,6 +684,33 @@ export async function POST(request) {
 
 **Current ability:** understanding. I wrote the SELECT and the migration after corrections. To rebuild from memory: a pair CHECK for a different made-up pair (for example `started_at` with `started_by`).
 
+## 24. A route that returns a list, and the date-column shift
+
+**Purpose:** send many rows to a screen without the dates changing on the way.
+
+**Mental model:** `pg` makes a `date` column into a `Date` at midnight in the server's zone, and `Response.json` writes it in UTC, so in GMT+8 the day arrives one early. Ask Postgres for text instead.
+
+**Reusable structure (made-up `notes` table):**
+SELECT id, to_char(created_on, 'YYYY-MM-DD') AS created_on, title FROM notes WHERE owner_id = $1 ORDER BY id DESC LIMIT 7;
+
+**Rules:** the owner column goes in `WHERE`, not the select list. `to_char` swaps the codes it knows (`YYYY`, `MM`, `DD`) and copies the rest. Sort by a real column if the text format wouldn't sort correctly.
+
+**Common mistakes:** a stray `AND` before `ORDER BY`; sending a `date` and cutting the first 10 characters.
+
+**Current ability:** recognition. I guessed the right date, and the explanation was given to me.
+
+## 25. Drawing a list in React
+
+**Purpose:** turn an array into screen items, including empty values.
+
+**Mental model:** the component is drawn more than once. The first draw has `data === null`, then the setter triggers a second draw. `.map()` returns one element per item, and each needs one outer element with a `key`.
+
+**Reusable structure (made-up `pets`):** guard `error`, then `null`, then `<ul>{pets.map((pet) => <li key={pet.id}><p>{pet.name}</p><p>{formatVisit(pet.visit, pet.clinic)}</p></li>)}</ul>`, with `formatVisit` outside the component returning `"None"` for `null`.
+
+**Common mistakes:** `.map()` before the loading guard; two sibling elements with no wrapper; a null check on a column that can't be empty; forgetting to pass the second argument (it becomes `undefined`, not an error).
+
+**Current ability:** understanding. I wrote the component and the helper myself after steps.
+
 ## Addenda to existing entries
 
 - **Entry 10 (pure functions):** a function that takes the current moment as an input (`describeYesterday(now)`) can be tested with fixed dates (Nov 1, Jan 1). One that calls `new Date()` inside can't be tested without waiting. The route passes the real clock in.
@@ -691,6 +718,8 @@ export async function POST(request) {
 - **Entry 10 (pure functions, validation):** the route validates first, then calls the pure functions. `to24Hour` assumes an hour from 1 to 12 and silently returns a wrong answer otherwise (13 pm gives 25), so nothing may reach it unchecked. Details in entry 19.
 - **Entry 12 (dates):** `setHours(12)` changes only the hour, so the minutes and seconds stay whatever the copy had (12:47:14). `setHours(12, 0, 0, 0)` gives exactly noon. Read the clock once per request (`const now = new Date()`) and reuse it, so two "now" values can't disagree near midnight. Compare dates with `<` and `>`. A typed time can be refused as "in the future" by checking `result.wake > now`, and only the wake needs it because it is always after the bedtime.
 - **Entry 13 (returning an object):** return real `Date` objects, and call `.toString()` only where a person reads them. A string can't be saved to the database or used in math. `console.log` of an object prints dates in UTC, so add 8 hours (GMT+8) in your head. Check `result.ok` before reading keys that a refused result doesn't have.
+- **Entry 20 (`useEffect`):** the first draw happens before the fetch answers, so anything that reads the data (`.map()`, `.length`) must come after the `null` guard.
+- **Entry 11 (time):** a date column and a timestamp column behave differently through JSON. A date is a label, so send it as text. A timestamp is a moment, so send it as UTC text and let the browser convert it.
 
 ## Saving after a SELECT: INSERT or UPDATE
 
