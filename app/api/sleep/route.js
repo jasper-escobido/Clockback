@@ -1,5 +1,5 @@
 import pool from "../../../lib/db";
-import { describeYesterday } from "../../../lib/nightTimes";
+import { describeYesterday, describeTonight } from "../../../lib/nightTimes";
 
 
 export async function POST(request) {
@@ -8,14 +8,8 @@ export async function POST(request) {
     if (body.action !== "sleep" && body.action !== "wake") {
     return Response.json({ error: "bad action" }, { status: 400 });
 }
-    const d = new Date();
-    if (d.getHours() < 12) {
-        d.setDate(d.getDate() - 1);
-    }
-    const years = String(d.getFullYear());
-    const months = String(d.getMonth() + 1).padStart(2, "0");
-    const days = String(d.getDate()).padStart(2, "0");
-    const nightDate = years + "-" + months + "-" + days;
+
+    const nightDate = describeTonight(new Date());
 
     if (body.action === "sleep") {
         const tapNightTime = new Date();
