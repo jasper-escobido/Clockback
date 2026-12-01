@@ -711,6 +711,19 @@ SELECT id, to_char(created_on, 'YYYY-MM-DD') AS created_on, title FROM notes WHE
 
 **Current ability:** understanding. I wrote the component and the helper myself after steps.
 
+## 26. Short-circuiting with `&&`
+
+**Mental model:** `&&` reads left to right and stops at the first false part, so the right side never runs. `||` stops at the first true part.
+**Reusable structure:** `const ok = rows.length > 0 && (rows[0].a === "x" || rows[0].b === "x");`
+**Common mistake:** putting the check that reads the value before the check that it exists (`undefined.a` crashes).
+**Current ability:** understanding (explained to me, and I used it correctly in `/api/today`).
+
+## 27. A parent that owns the data
+
+**Mental model:** a component redraws only when its own state or props change, so siblings don't update each other. The parent holds the state and a named `load()` function, and gives the children `disabled` and `onDone={load}`. The child calls `props.onDone()` inside `.then`, after the request finishes.
+**Common mistakes:** `.then` attached to `JSON.stringify` instead of `fetch(...)`; a prop spelled differently by parent and child (`disable` vs `disabled`), which gives `undefined` with no error; `onDone={load()}` with brackets, which calls it during the draw.
+**Current ability:** understanding (I fixed all three bugs after review).
+
 ## Addenda to existing entries
 
 - **Entry 10 (pure functions):** a function that takes the current moment as an input (`describeYesterday(now)`) can be tested with fixed dates (Nov 1, Jan 1). One that calls `new Date()` inside can't be tested without waiting. The route passes the real clock in.

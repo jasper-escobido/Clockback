@@ -3,9 +3,7 @@ import { describeTonight } from "../../../lib/nightTimes";
 
 
 export async function POST() {
-
     
-       
     const dataFound = await pool.query (
         "SELECT id, night_date, bedtime, bedtime_source, wake_time, wake_time_source FROM sleep_logs WHERE user_id = $1 AND night_date = $2 ",
         [1, describeTonight(new Date())]
