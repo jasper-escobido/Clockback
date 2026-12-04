@@ -27,9 +27,8 @@ export default function TodayPanel() {
 
     return  (
         <div className="flex flex-col gap-2 m-6">
-            <p>Sleep: {String(data.canSleep)}, Undo: {String(data.canUndo)}</p>
             <ActionButton label="Phone down, going to sleep" action="sleep" disabled={!data.canSleep} onDone={loadStatus}/>    
-            <ActionButton label="I'm Awake" action="wake" onDone={loadStatus}/>
+            <ActionButton label="I'm Awake" action="wake" onDone={loadStatus} disabled={!data.canWake}/>
             <UndoButton label="Undo Action" disabled={!data.canUndo} onDone={loadStatus}/>
         </div>
     )

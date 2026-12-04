@@ -724,6 +724,20 @@ SELECT id, to_char(created_on, 'YYYY-MM-DD') AS created_on, title FROM notes WHE
 **Common mistakes:** `.then` attached to `JSON.stringify` instead of `fetch(...)`; a prop spelled differently by parent and child (`disable` vs `disabled`), which gives `undefined` with no error; `onDone={load()}` with brackets, which calls it during the draw.
 **Current ability:** understanding (I fixed all three bugs after review).
 
+## 28. A button's rule should mirror what the server does
+- A button's `disabled` rule should be computed from the same rows the tap will use. If it looks at different rows, the button lights up and the tap still fails (409), and a silent `fetch` hides it.
+- Work it out by asking what the tap needs to be true to succeed. For "I'm awake": (a) a row waiting for a wake time (UPDATE path), or (b) no row for yesterday (fallback INSERT path). Each way a tap can succeed becomes one `||` part.
+- "Tonight's row" and "the newest row" are not always the same row (noon cutoff, naps, skipped days). Check which row the server really reads.
+- The button is a convenience. A rule that enables the button in a case the server shouldn't allow (the stray awake tap) needs a server guard, not a smarter button.
+- Build the flag in small named `const`s (`waitingForWake`, `yesterdayMissing`, `canWake`) so each reads like a sentence.
+
+## 29. Mistakes caught while writing `canWake`
+- `NULL` is not JavaScript. Use lowercase `null`, or the code crashes with "NULL is not defined".
+- "All of these must hold" uses `&&`. `||` accepts a row if any one part is true, so a complete row passed as "waiting".
+- `pool.query(...)` returns a result object. Count its rows with `result.rows.length`. `result === 0` is never true.
+- Subtracting two `Date`s gives milliseconds. Write the limit as a named constant (`48 * 60 * 60 * 1000`) and compare `now - bedtime < limit`. Check `bedtime !== null` first, because `null` turns into 0 in arithmetic.
+- A `true` on one test only proves the route runs. Also produce a `false` to trust the rule.
+
 ## Addenda to existing entries
 
 - **Entry 10 (pure functions):** a function that takes the current moment as an input (`describeYesterday(now)`) can be tested with fixed dates (Nov 1, Jan 1). One that calls `new Date()` inside can't be tested without waiting. The route passes the real clock in.
